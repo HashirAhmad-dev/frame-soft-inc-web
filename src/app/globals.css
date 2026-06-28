@@ -1,26 +1,190 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ *
+ * FrameSoft Inc. — design tokens
+ * Dark-first cyber / neon aesthetic with glassmorphism primitives.
+ * ------------------------------------------------------------------ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #05060a;
+  --surface: #0b0d16;
+  --foreground: #e7e9f3;
+  --muted: #8b8fa7;
+
+  /* Neon accents */
+  --accent: #7c5cff; /* vivid violet */
+  --accent-2: #22d3ee; /* electric cyan */
+  --accent-glow: rgba(124, 92, 255, 0.55);
+
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.1);
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  /* Ambient neon aurora behind the whole page */
+  background-image:
+    radial-gradient(60rem 60rem at 80% -10%, rgba(124, 92, 255, 0.12), transparent 60%),
+    radial-gradient(50rem 50rem at -10% 20%, rgba(34, 211, 238, 0.1), transparent 55%);
+  background-attachment: fixed;
+}
+
+/* ------------------------------------------------------------------ *
+ * Custom utilities (Tailwind v4 @utility)
+ * ------------------------------------------------------------------ */
+
+/* Translucent frosted panel with a subtle 1px light border */
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Neon text */
+@utility text-glow {
+  text-shadow: 0 0 18px var(--accent-glow);
+}
+
+/* Gradient brand text */
+@utility text-gradient {
+  background-image: linear-gradient(120deg, var(--accent), var(--accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ------------------------------------------------------------------ *
+ * 3D glossy glass buttons
+ * Layered inset highlights + a top sheen pseudo-element give a tactile,
+ * extruded glass feel. Used by MagneticButton and form submit buttons.
+ * ------------------------------------------------------------------ */
+.btn-glossy,
+.btn-glossy-ghost {
+  position: relative;
+  isolation: isolate;
+  border-radius: 9999px;
+  overflow: hidden;
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.2s ease,
+    filter 0.3s ease;
+}
+
+/* Top sheen — sits above the fill but below the label (z-index). */
+.btn-glossy::before,
+.btn-glossy-ghost::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 45% 1px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0)
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Primary — vivid neon glass */
+.btn-glossy {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 82%, white 18%),
+    color-mix(in srgb, var(--accent) 88%, black 12%)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.28),
+    0 10px 26px -8px var(--accent-glow);
+}
+.btn-glossy:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.32),
+    0 16px 40px -6px var(--accent-glow),
+    0 0 24px -2px var(--accent-glow);
+}
+.btn-glossy:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.4),
+    0 6px 16px -8px var(--accent-glow);
+}
+
+/* Ghost — frosted translucent glass */
+.btn-glossy-ghost {
+  border: 1px solid var(--glass-border);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.02)
+  );
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 22px -10px rgba(0, 0, 0, 0.6);
+}
+.btn-glossy-ghost::before {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0)
+  );
+}
+.btn-glossy-ghost:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 30px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* Thin custom scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--accent), var(--accent-2));
+  border-radius: 9999px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
